@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: spring-boot-app
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0 # Sample 100% of requests for this demo
+  otlp:
+    tracing:
+      endpoint: http://tempo:4318/v1/traces # Send traces to Tempo via OTLP HTTP
+
+logging:
+  file:
+    name: /app/logs/app.log # Write logs to a file so Promtail can read them

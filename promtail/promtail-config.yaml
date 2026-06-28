@@ -1,0 +1,26 @@
+server:
+  http_listen_port: 9080
+  grpc_listen_port: 0
+
+positions:
+  filename: /tmp/positions.yaml
+
+clients:
+  - url: http://loki:3100/loki/api/v1/push
+
+scrape_configs:
+  - job_name: spring-boot-app
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: spring-boot-app
+          __path__: /app/logs/app.log
+    pipeline_stages:
+      # Extract traceId using regex. 
+      # Note: Logs without a traceId (like app startup) will be dropped by this stage, 
+      # which is fine since we only care about request logs for tracing!
+      - regex:
+          expression: '.*traceId=(?P<traceId>[a-f0-9]+).*'
+      - labels:
+          traceId:

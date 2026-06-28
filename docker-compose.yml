@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  # 1. Spring Boot App
+  spring-boot-app:
+    build: .
+    container_name: spring-boot-app
+    ports:
+      - "8080:8080"
+    volumes:
+      - app-logs:/app/logs
+    depends_on:
+      - tempo
+
+  # 2. Grafana Tempo (Traces)
+  tempo:
+    image: grafana/tempo:2.4.1
+    container_name: tempo
+    command: [ "-config.file=/etc/tempo.yaml" ]
+    volumes:
+      - ./tempo/tempo-config.yaml:/etc/tempo.yaml
+    ports:
+      - "3200:3200"   # Tempo UI/Query
+      - "4317:4317"   # OTLP gRPC
+      - "4318:4318"   # OTLP HTTP
+
+  # 3. Grafana Loki (Logs)
+  loki:
+    image: grafana/loki:2.9.6
+    container_name: loki
+    command: [ "-config.file=/etc/loki/local-config.yaml" ]
+    volumes:
+      - ./loki/loki-config.yaml:/etc/loki/local-config.yaml
+    ports:
+      - "3100:3100"
+
+  # 4. Promtail (Log Shipper)
+  promtail:
+    image: grafana/promtail:2.9.6
+    container_name: promtail
+    volumes:
+      - ./promtail/promtail-config.yaml:/etc/promtail/config.yaml
+      - app-logs:/app/logs:ro # Read-only access to the app's logs
+    command: -config.file=/etc/promtail/config.yaml
+    depends_on:
+      - loki
+
+  # 5. Grafana (The UI)
+  grafana:
+    image: grafana/grafana:10.4.2
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning
+
+volumes:
+  app-logs:
