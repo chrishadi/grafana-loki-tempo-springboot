@@ -20,6 +20,10 @@ repositories {
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
+
+    // Database
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.hsqldb:hsqldb'
     
     // Micrometer Tracing with OpenTelemetry bridge
     implementation 'io.micrometer:micrometer-tracing-bridge-otel'

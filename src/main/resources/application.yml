@@ -1,6 +1,11 @@
 spring:
   application:
     name: spring-boot-app
+  datasource:
+    driver-class-name: org.hsqldb.jdbc.JDBCDriver
+    url: jdbc:hsqldb:mem:grafana_loki_tempo_springboot;DB_CLOSE_DELAY=-1
+    username: user
+    password: pass
 
 management:
   tracing:
