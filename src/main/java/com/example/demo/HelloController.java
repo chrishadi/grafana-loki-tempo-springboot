@@ -1,6 +1,5 @@
 package com.example.demo;
 
-import io.micrometer.tracing.annotation.SpanTag;
 import io.micrometer.tracing.annotation.NewSpan;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
