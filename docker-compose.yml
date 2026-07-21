@@ -1,10 +1,13 @@
-version: '3.8'
-
 services:
   # 1. Spring Boot App
   spring-boot-app:
     build: .
     container_name: spring-boot-app
+    environment:
+      OTEL_SERVICE_NAME: "spring-boot-app"
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: "http://tempo:4318/v1/traces"
+      OTEL_LOGS_EXPORTER: "none"
+      OTEL_METRICS_EXPORTER: "none"
     ports:
       - "8080:8080"
     volumes:

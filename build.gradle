@@ -17,6 +17,10 @@ repositories {
     mavenCentral()
 }
 
+configurations {
+    agent
+}
+
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
@@ -31,11 +35,22 @@ dependencies {
 
     // Micrometer Tracing with OpenTelemetry bridge
     implementation 'io.micrometer:micrometer-tracing-bridge-otel'
-    implementation 'io.opentelemetry:opentelemetry-exporter-otlp'
-    
+
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
+
+    agent 'io.opentelemetry.javaagent:opentelemetry-javaagent:2.29.0'
+}
+
+tasks.register('copyAgent', Copy) {
+    from configurations.agent.singleFile
+    into layout.buildDirectory.dir('agent')
+    rename 'opentelemetry-javaagent-.*\\.jar', 'opentelemetry-javaagent.jar'
 }
 
 tasks.named('test') {
     useJUnitPlatform()
+}
+
+tasks.named('build') {
+    dependsOn tasks.named('copyAgent')
 }
