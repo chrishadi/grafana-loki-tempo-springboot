@@ -1,4 +1,4 @@
-package com.example.demo;
+package com.example.demo.hello;
 
 import io.micrometer.tracing.annotation.NewSpan;
 import org.slf4j.Logger;
