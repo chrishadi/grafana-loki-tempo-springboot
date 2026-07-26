@@ -3,6 +3,7 @@ package com.example.demo.tweet;
 import com.example.demo.user.User;
 import com.example.demo.user.UserNotFoundException;
 import com.example.demo.user.UserService;
+import io.opentelemetry.instrumentation.annotations.WithSpan;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -18,6 +19,7 @@ public class TweetService {
     private final UserService userService;
     private final TweetRepository tweetRepository;
 
+    @WithSpan
     public Tweet createTweet(String username, TweetCreateDto tweetCreateDto) throws UserNotFoundException {
         User user = userService.getUser(username);
 
@@ -26,6 +28,7 @@ public class TweetService {
         return tweetRepository.save(tweet);
     }
 
+    @WithSpan
     public List<String> getUserTweets(String username) throws UserNotFoundException {
         User user = userService.getUser(username);
 
@@ -33,6 +36,7 @@ public class TweetService {
         return tweetRepository.findAllByUser(user).stream().map(Tweet::getTweet).toList();
     }
 
+    @WithSpan
     public List<UserTweetDto> getAllTweets() {
         log.info("Retrieving tweets for all users");
         List<Tweet> tweets = tweetRepository.findAllByOrderByCreatedAtAsc();
